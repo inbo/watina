@@ -95,10 +95,11 @@ depending on the distribution of missing values). With
 if at least one of the location's observation wells has
 \code{filterdepth_guessed = TRUE}.
 }
-\strong{In all cases} the returned value of \code{obswell_statecode} and
-\code{obswell_state} corresponds to the \code{"latest"} approach. The
-\code{obswell_aggr} argument has no effect on locations with a single
-retained observation well. It is ignored if \code{obswells = TRUE}.}
+\strong{In all cases} the returned values of \code{obswell_validity},
+\code{obswell_statecode} and \code{obswell_state} correspond to the
+\code{"latest"} retained observation well. The \code{obswell_aggr}
+argument has no effect on locations with a single retained observation
+well. It is ignored if \code{obswells = TRUE}.}
 
 \item{mask}{An optional geospatial filter of class \code{sf}. If provided,
 only locations that intersect with \code{mask} will be returned, with the

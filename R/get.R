@@ -101,10 +101,11 @@
 #'      if at least one of the location's observation wells has
 #'      \code{filterdepth_guessed = TRUE}.
 #'   }
-#'   \strong{In all cases} the returned value of \code{obswell_statecode} and
-#'   \code{obswell_state} corresponds to the \code{"latest"} approach. The
-#'   \code{obswell_aggr} argument has no effect on locations with a single
-#'   retained observation well. It is ignored if \code{obswells = TRUE}.
+#'   \strong{In all cases} the returned values of \code{obswell_validity},
+#'   \code{obswell_statecode} and \code{obswell_state} correspond to the
+#'   \code{"latest"} retained observation well. The \code{obswell_aggr}
+#'   argument has no effect on locations with a single retained observation
+#'   well. It is ignored if \code{obswells = TRUE}.
 #' @param mask An optional geospatial filter of class \code{sf}. If provided,
 #'   only locations that intersect with \code{mask} will be returned, with the
 #'   value of \code{buffer} taken into account. The CRS must be Belgian Lambert
@@ -449,6 +450,14 @@ get_locs <- function(
           ),
           na.rm = TRUE
         ),
+        obswell_validity = max(
+          ifelse(
+            .data$obswell_rank == .data$obswell_maxrank,
+            .data$obswell_validity,
+            NA
+          ),
+          na.rm = TRUE
+        ),
         obswell_statecode = max(
           ifelse(
             .data$obswell_rank == .data$obswell_maxrank,
@@ -697,6 +706,7 @@ build_locs_query <- function(
       loc_typename = .data$MeetpuntType,
       obswell_code = .data$PeilpuntCode,
       obswell_rank = .data$PeilpuntVersie,
+      obswell_validity = .data$PeilpuntStatusCode,
       obswell_statecode = .data$PeilpuntToestandCode,
       obswell_state = .data$PeilpuntToestandNaam,
       obswell_installdate = .data$PeilpuntPlaatsing,
