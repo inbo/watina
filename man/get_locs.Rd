@@ -212,10 +212,12 @@ return \code{loc_wid}.
 The result also provides metadata at the level of the observation well, even
 when \code{obswells = FALSE}. In the latter case, this refers to the
 variables \code{soilsurf_ost}, \code{measuringref_ost}, \code{tubelength},
-\code{filterlength}, \code{filterdepth}. See the argument \code{obswell_aggr}
-for options of how to aggregate this information at the location level; by
-default the latest observation well is used (per location) that meets the
-criteria on filterdepth. Mind that \code{obswells = FALSE} and
+\code{filterlength}, \code{filterdepth}, \code{accessibility_code}, and
+\code{accessibility}. See the argument \code{obswell_aggr} for options of how
+to aggregate this information at the location level; by default the latest
+observation well is used (per location) that meets the criteria on
+filterdepth. Accessibility values therefore describe the latest retained
+observation well. Mind that \code{obswells = FALSE} and
 \code{filterdepth_na = TRUE} may lead to missing filterdepth values at
 locations which do have a value for an older observation well, but not for
 the most recent one.
