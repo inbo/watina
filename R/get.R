@@ -429,121 +429,82 @@ get_locs <- function(
   }
 
   if (!obswells) {
-    locs <-
-      locs %>%
+    status_cols <- c(
+      "obswell_statecode",
+      "obswell_state",
+      "accessibility_code",
+      "accessibility"
+    )
+    mean_cols <- c(
+      "soilsurf_ost",
+      "measuringref_ost",
+      "filterdepth",
+      "filterlength",
+      "tubelength"
+    )
+
+    locs <- locs %>%
       group_by(.data$loc_code) %>%
       mutate(
         obswell_count = n(),
         obswell_maxrank = max(.data$obswell_rank, na.rm = TRUE),
-        obswell_maxrank_fd = max(
-          ifelse(
-            is.na(.data$filterdepth),
-            NA,
-            .data$obswell_rank
-          ),
-          na.rm = TRUE
-        ),
-        obswell_maxrank_sso = max(
-          ifelse(
-            is.na(.data$soilsurf_ost),
-            NA,
-            .data$obswell_rank
-          ),
-          na.rm = TRUE
-        ),
-        obswell_statecode = max(
-          ifelse(
-            .data$obswell_rank == .data$obswell_maxrank,
-            .data$obswell_statecode,
-            NA
-          ),
-          na.rm = TRUE
-        ),
-        obswell_state = max(
-          ifelse(
-            .data$obswell_rank == .data$obswell_maxrank,
-            .data$obswell_state,
-            NA
-          ),
-          na.rm = TRUE
-        ),
-        accessibility_code = max(
-          ifelse(
-            .data$obswell_rank == .data$obswell_maxrank,
-            .data$accessibility_code,
-            NA
-          ),
-          na.rm = TRUE
-        ),
-        accessibility = max(
-          ifelse(
-            .data$obswell_rank == .data$obswell_maxrank,
-            .data$accessibility,
-            NA
-          ),
-          na.rm = TRUE
+        dplyr::across(
+          dplyr::all_of(status_cols),
+          ~ max(
+            ifelse(.data$obswell_rank == .data$obswell_maxrank, .x, NA),
+            na.rm = TRUE
+          )
         )
       )
 
-    locs <-
-      switch(
-        obswell_aggr,
-        "latest" = locs %>%
-          ungroup() %>%
-          filter(
-            .data$obswell_count == 1 |
-              .data$obswell_rank == .data$obswell_maxrank
-          ),
-        "latest_fd" = locs %>%
-          ungroup() %>%
-          filter(
-            .data$obswell_count == 1 |
-              (.data$obswell_rank == .data$obswell_maxrank_fd) |
-              (is.na(.data$obswell_maxrank_fd) &
-                (.data$obswell_rank == .data$obswell_maxrank))
-          ),
-        "latest_sso" = locs %>%
-          ungroup() %>%
-          filter(
-            .data$obswell_count == 1 |
-              (.data$obswell_rank == .data$obswell_maxrank_sso) |
-              (is.na(.data$obswell_maxrank_sso) &
-                (.data$obswell_rank == .data$obswell_maxrank))
-          ),
-        "mean" = locs %>%
-          mutate(
-            soilsurf_ost = mean(.data$soilsurf_ost, na.rm = TRUE),
-            measuringref_ost = mean(.data$measuringref_ost, na.rm = TRUE),
-            filterdepth = mean(.data$filterdepth, na.rm = TRUE),
-            filterlength = mean(.data$filterlength, na.rm = TRUE),
-            tubelength = mean(.data$tubelength, na.rm = TRUE)
-          ) %>%
-          {
-            if ("filterdepth_guessed" %in% colnames(.)) {
-              mutate(
-                .,
-                filterdepth_guessed = max(
-                  ifelse(
-                    .data$filterdepth_guessed == 1,
-                    # (sql: logical stored as bit)
-                    1,
-                    0
-                  ),
-                  na.rm = TRUE
-                )
-              ) %>%
-                mutate(
-                  filterdepth_guessed = sql("CAST(filterdepth_guessed AS bit)")
-                )
-            } else {
-              .
-            }
-          } %>%
-          ungroup() %>%
-          filter(
-            .data$obswell_count == 1 |
-              .data$obswell_rank == .data$obswell_maxrank
+    locs <- switch(
+      obswell_aggr,
+      "latest_fd" = locs %>%
+        mutate(
+          obswell_target = max(
+            ifelse(is.na(.data$filterdepth), NA, .data$obswell_rank),
+            na.rm = TRUE
           )
+        ),
+      "latest_sso" = locs %>%
+        mutate(
+          obswell_target = max(
+            ifelse(is.na(.data$soilsurf_ost), NA, .data$obswell_rank),
+            na.rm = TRUE
+          )
+        ),
+      locs %>% mutate(obswell_target = .data$obswell_maxrank)
+    )
+
+    if (obswell_aggr == "mean") {
+      locs <- locs %>%
+        mutate(
+          dplyr::across(dplyr::all_of(mean_cols), ~ mean(.x, na.rm = TRUE))
+        )
+
+      if ("filterdepth_guessed" %in% colnames(locs)) {
+        locs <- locs %>%
+          mutate(
+            filterdepth_guessed = max(
+              ifelse(.data$filterdepth_guessed == 1, 1, 0),
+              na.rm = TRUE
+            )
+          ) %>%
+          mutate(
+            filterdepth_guessed = sql("CAST(filterdepth_guessed AS bit)")
+          )
+      }
+    }
+
+    locs <- locs %>%
+      ungroup() %>%
+      filter(
+        .data$obswell_count == 1 |
+          .data$obswell_rank ==
+            dplyr::coalesce(
+              .data$obswell_target,
+              .data$obswell_maxrank
+            )
       ) %>%
       select(
         -.data$obswell_code,
@@ -552,8 +513,7 @@ get_locs <- function(
         -.data$obswell_stopdate,
         -.data$obswell_count,
         -.data$obswell_maxrank,
-        -.data$obswell_maxrank_fd,
-        -.data$obswell_maxrank_sso
+        -.data$obswell_target
       )
   }
 
