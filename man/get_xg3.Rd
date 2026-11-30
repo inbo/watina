@@ -88,7 +88,7 @@ to a specified timeframe.
 \details{
 The timeframe is a selection interval between a given first and last
 hydroyear. Note that a hydrological year begins on April 1 and ends on
-March 31 (so hydrological year 2000 = Apr 1 2020 to March 31 2021).
+March 31 (so hydrological year 2020 = Apr 1 2020 to March 31 2021).
 
 \strong{More information about the XG3}
 
