@@ -4,6 +4,43 @@
 # testing README for the recommended workflow.
 
 # get_locs snapshot tests ------------------------------------------------------
+test_that("get_locs returns all required columns", {
+  suppressWarnings({
+    watina <- fetch_watina_connection()
+    required_columns <- c(
+      "loc_wid",
+      "loc_code",
+      "area_code",
+      "area_name",
+      "x",
+      "y",
+      "loc_validitycode",
+      "loc_validity",
+      "loc_typecode",
+      "loc_typename",
+      "obswell_statecode",
+      "obswell_state",
+      "accessibility_code",
+      "accessibility",
+      "soilsurf_ost",
+      "measuringref_ost",
+      "tubelength",
+      "filterlength",
+      "filterdepth"
+    )
+
+    locs <- build_locs_query(
+      con = watina,
+      bbox = NULL,
+      area_codes = NULL,
+      loc_type = "P",
+      loc_vec = NULL
+    )
+
+    expect_equal(setdiff(required_columns, colnames(locs)), character())
+  })
+})
+
 test_that("get_locs filters locations correctly using standard attributes", {
   suppressWarnings({
     file_names <- c(
