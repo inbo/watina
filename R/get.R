@@ -163,6 +163,7 @@
 #' - `loc_typecode` (chr): 1-letter code for the type of location
 #' (of measurement device)
 #' - `loc_typename` (chr): type of location (of measurement device)
+#' - `obswell_validity` (chr): observation well 'VLD' (valid) of 'CLD' (closed)
 #' - `obswell_statecode` (chr): code for the state of the physical observation
 #' well
 #' ('ADJUS': replaced by new observation well, 'BROKN': broken - irreparable,

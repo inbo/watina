@@ -169,6 +169,7 @@ returned.
 \item \code{loc_typecode} (chr): 1-letter code for the type of location
 (of measurement device)
 \item \code{loc_typename} (chr): type of location (of measurement device)
+\item \code{obswell_validity} (chr): observation well 'VLD' (valid) of 'CLD' (closed)
 \item \code{obswell_statecode} (chr): code for the state of the physical observation
 well
 ('ADJUS': replaced by new observation well, 'BROKN': broken - irreparable,
