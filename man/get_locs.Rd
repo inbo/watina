@@ -129,11 +129,13 @@ locations within the areas will be returned.}
 \item{loc_type}{Type of the location (mainly: the type of measurement
 device). Defaults to \code{"P"}, i.e. only groundwater piezometers are
 returned by default. Can be a vector with multiple selected values.
-Possible values: \code{"P"} (piezometer/water well), \code{"S"}
-(surface water level gauge), \code{"B"} (water level outside a piezometer),
-\code{"L"} (barometer), \code{"N"} (rain meter), \code{"W"}
-(irrigation well), \code{"R"} (surface water quality), \code{"X"} and
-\code{"Y"} (start and endpoint of a virtual profile through the landscape).}
+Possible values: \code{"P"} (piezometer/groundwater well), \code{"S"}
+(surface water level gauge), \code{"B"} (water level outside a piezometer/
+groundwater well),
+\code{"L"} (barometer), \code{"N"} (rain gauge), \code{"W"}
+(water/irrigation well), \code{"R"} (surface water quality), \code{"X"} and
+\code{"Y"} (start and endpoint of a virtual profile through a series of
+measurement locations).}
 
 \item{loc_validity}{Validation status of the location. The new DWH only
 contains records with status \code{"VLD"}. This argument is deprecated and
@@ -155,27 +157,31 @@ returned.
 \strong{Returned Fields}
 \itemize{
 \item \code{loc_wid} (int): numerical ID of the location in the DWH
-\item \code{loc_code} (chr): location code such as KESP001, ABES001, ...
-\item \code{area_code} (chr): a 3-letter code for the site such as KES, ABE, ...
+\item \code{loc_code} (chr): location code such as 'KESP001', 'ABES001', ...
+\item \code{area_code} (chr): a 3-letter code for the site such as 'KES', 'ABE', ...
 \item \code{area_name} (chr): full name of the site
 \item \code{x} (num): x coordinate (m) in epsg 31370 Belgian Lambert 72
 \item \code{y} (num): y coordinate (m) in epsg 31370 Belgian Lambert 72
-\item \code{loc_validitycode} (chr): validation status code of the location: code
-(VLD = valid)
+\item \code{loc_validitycode} (chr): validation status code of the location
+('VLD' = valid)
 \item \code{loc_validity} (chr): validation status of the location
-(Gevalideerd = valid)
-\item \code{loc_typecode} (chr): type of the location (of measurement device): code
-\item \code{loc_typename} (chr): type of the location (of measurement device)
-\item \code{obswell_statecode} (chr): state of the physical observation well: code
-(ADJUS: replaced by new observation well, BROKN: broken not to be repaired,
-BROKR: broken to repair, CONFM: ok and measured, CONFN: ok but not measured,
-NOTFO: not found, NVT: n/a, ONBEK: unknown, REMOV: removed)
-\item \code{obswell_state} (chr): state of the physical observation well (Niet van
-toepassing: not applicable, OK - bemeten: ok and measured, OK - niet bemeten:
-ok but not measured, Onbekend: unknown, Onvindbaar: not found,
-Stuk - onherstelbaar: broken not to be repaired, Stuk - te herstellen:
-broken to repair, Vervangen door nieuwe peilpuntversie: replaced by new
-observation well, Verwijderd: removed)
+('Gevalideerd' = valid)
+\item \code{loc_typecode} (chr): 1-letter code for the type of location
+(of measurement device)
+\item \code{loc_typename} (chr): type of location (of measurement device)
+\item \code{obswell_statecode} (chr): code for the state of the physical observation
+well
+('ADJUS': replaced by new observation well, 'BROKN': broken - irreparable,
+'BROKR': broken - to repair, 'CONFM': ok and measured
+'CONFN': ok but not measured, 'NOTFO': no longer found, 'NVT': n/a,
+'ONBEK': unknown, 'REMOV': removed)
+\item \code{obswell_state} (chr): state of the physical observation well ('Niet van
+toepassing': not applicable, 'OK - bemeten': ok and measured,
+'OK - niet bemeten': ok but not measured, 'Onbekend': unknown,
+'Onvindbaar': no longer found, 'Stuk - onherstelbaar': broken - irreparable,
+'Stuk - te herstellen': broken - to repair,
+'Vervangen door nieuwe peilpuntversie': replaced by new observation well,
+'Verwijderd': removed)
 \item \code{soilsurf_ost} (num): level of the soil surface level in m in the
 \href{https://crs.bkg.bund.de/crs/eu-description.php?crs_id=Y0JFX09PU1QrJTJGK1VOQ09S}{Ostend
 height} CRS (EPSG \href{https://epsg.io/5710}{5710})
@@ -185,7 +191,8 @@ in m in the
 height} CRS (EPSG \href{https://epsg.io/5710}{5710})
 \item \code{tubelength} (num): total length of the tube in m (below + above ground)
 \item \code{filterlength} (num): length of the filter (perforated tube) in m
-\item \code{filterdepth} (num): depth of the filter in m, calculated as
+\item \code{filterdepth} (num): depth of the filter in m, relative to soil surface,
+calculated as
 \code{filterdepth = tubelength - filterlength / 2 -
   [tubelength part above soil surface]}.
 \item \code{filterdepth_guessed} (logical, optional): was the filter depth guessed?

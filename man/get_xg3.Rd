@@ -72,9 +72,12 @@ local \code{\link[tibble]{tibble}} is returned.
 \itemize{
 \item \code{loc_code} (chr): location code such as KESP001, ABEP001, ...
 \item \code{hydroyear} (int): hydrological year
-\item \code{lg3_suffix} (num): average of the LG3 (lowest water levels) in m
-\item \code{hg3_suffix} (num): average of the HG3 (highest water levels) in m
-\item \code{vg3_suffix} (num): average of the VG3 (spring water levels) in m
+\item \code{lg3_suffix} (num): average of the LG3 (3 lowest water levels within the
+hydrological year) in m
+\item \code{hg3_suffix} (num): average of the HG3 (3 highest water levels within the
+hydrological year) in m
+\item \code{vg3_suffix} (num): average of the VG3 (3 spring water levels close to
+April 1) in m
 }
 
 The suffix of the XG3 variables is either "\code{_lcl}" for \code{vert_crs =
@@ -87,20 +90,19 @@ to a specified timeframe.
 }
 \details{
 The timeframe is a selection interval between a given first and last
-hydroyear. Note that a hydrological year begins on April 1 and ends on
-March 31 (so hydrological year 2020 = Apr 1 2020 to March 31 2021).
+hydrological year. Note that a hydrological year begins on April 1 and ends
+on March 31 (so hydrological year 2020 = Apr 1 2020 to March 31 2021).
 
 \strong{More information about the XG3}
 
-The term XG3 refers to specific groundwater level measurements that can be
-calculated for each hydrological year.
-
 Groundwater level dynamics can be described by 'characteristic average
 groundwater levels' (also called GXG in Dutch).
-These are long-term averages of the (highest,lowest, and spring)
+These are long-term averages of the (highest, lowest, and spring)
 groundwater levels.
-The so-called XG3 are used for the calculation of these characteristic
-average groundwater levels.
+
+The term XG3 refers to specific groundwater level measurements that can be
+calculated for each hydrological year and are used for the calculation of
+these characteristic average groundwater levels.
 
 XG3 is a general term for:
 \itemize{
@@ -108,7 +110,7 @@ XG3 is a general term for:
 year with at least 14 days between two measurements,
 \item LG3: the 3 lowest groundwater levels measured in a given hydrological
 year with at least 14 days between two measurements,
-\item VG3: 3 groundwater levels measured as closed as possible to April 1,
+\item VG3: 3 groundwater levels measured as close as possible to April 1,
 in the period between March 1 and May 1, with at least 12 days between two
 measurements. A VG3 can therefore consist of measurements from both the
 current and the previous hydrological year.
@@ -121,34 +123,50 @@ met:
 \item there are no more than 30 days between two measurements.
 }
 
+By taking the average of these XG3 values over several years,
+you can calculate the characteristic average groundwater levels:
+\itemize{
+\item average of HG3 over several years => mean highest groundwater levels (GHG
+in Dutch)
+\item average of LG3 over several years => mean lowest groundwater levels (GLG
+in Dutch)
+\item average of VG3 over several years => mean spring groundwater levels (GVG
+in Dutch)
+}
+
 \strong{Which \code{vert_crs} should you use?}
 
 This function can retrieve water levels in m relative to ground level
-(\code{"local"}) or in m relative to a standard sea level measured in Ostend.
-(\code{"ostend"}). Using m relative to ground level is helpful for ecological
+(\code{"local"}) or in m relative to a standard sea level measured in Ostend
+(\code{"ostend"}).
+
+Using m relative to ground level is helpful for ecological
 or agricultural applications, for instance: can the root zone come into
 contact with groundwater?
+
 The option (\code{"ostend"}) can be used to understand the relationships
-between water levels throughout the landscape, for instance: are the water
-levels in a stream lower than the groundwater levels?
+between water levels throughout the landscape, for instance: is the water
+level in a stream lower than the groundwater level measured nearby?
 
 \strong{When should you use truncated XG3?}
 
 When we measure water levels in a piezometer, we actually do not measure the
 groundwater level itself, but rather the hydraulic head at the filter level
 (perforated part). The hydraulic head measures how high water will rise in
-a well or tube (a piezometer) due to a combination of water pressure and
-elevation.
+a well or tube (a piezometer) due to a combination of water pressure at
+filter depth and elevation.
 The difference between groundwater level and hydraulic head can be
 significant if the filter of the piezometer is deep and/or if there is a lot
-of seepage/infiltration (vertical groundwater movement).
+of vertical groundwater movement due to pressure differences
+(seepage/infiltration).
+
 Truncated groundwater levels (that is: level measurements that are above
 soil surface level are capped to the soil surface level itself) can be used
 when you are interested in the actual groundwater levels and if you know that
 there is a significant difference between the measured head and this
-groundwater level, for instance when the groundwater head in a seepage
-area rises much higher than the ground level even though the ground level
-isn't actually flooded.
+groundwater level (for instance when the groundwater head in a seepage
+area rises much higher than the ground level, even though the ground level
+isn't actually flooded).
 }
 \note{
 Up to and including \verb{watina 0.3.0}, the result was sorted according to

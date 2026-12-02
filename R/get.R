@@ -127,11 +127,13 @@
 #' @param loc_type Type of the location (mainly: the type of measurement
 #'   device). Defaults to \code{"P"}, i.e. only groundwater piezometers are
 #'   returned by default. Can be a vector with multiple selected values.
-#'   Possible values: \code{"P"} (piezometer/water well), \code{"S"}
-#'   (surface water level gauge), \code{"B"} (water level outside a piezometer),
-#'   \code{"L"} (barometer), \code{"N"} (rain meter), \code{"W"}
-#'   (irrigation well), \code{"R"} (surface water quality), \code{"X"} and
-#'   \code{"Y"} (start and endpoint of a virtual profile through the landscape).
+#'   Possible values: \code{"P"} (piezometer/groundwater well), \code{"S"}
+#'   (surface water level gauge), \code{"B"} (water level outside a piezometer/
+#'   groundwater well),
+#'   \code{"L"} (barometer), \code{"N"} (rain gauge), \code{"W"}
+#'   (water/irrigation well), \code{"R"} (surface water quality), \code{"X"} and
+#'   \code{"Y"} (start and endpoint of a virtual profile through a series of
+#'   measurement locations).
 #' @param loc_validity Validation status of the location. The new DWH only
 #'   contains records with status \code{"VLD"}. This argument is deprecated and
 #'   will be removed in a future version.
@@ -149,27 +151,31 @@
 #' **Returned Fields**
 #'
 #' - `loc_wid` (int): numerical ID of the location in the DWH
-#' - `loc_code` (chr): location code such as KESP001, ABES001, ...
-#' - `area_code` (chr): a 3-letter code for the site such as KES, ABE, ...
+#' - `loc_code` (chr): location code such as 'KESP001', 'ABES001', ...
+#' - `area_code` (chr): a 3-letter code for the site such as 'KES', 'ABE', ...
 #' - `area_name` (chr): full name of the site
 #' - `x` (num): x coordinate (m) in epsg 31370 Belgian Lambert 72
 #' - `y` (num): y coordinate (m) in epsg 31370 Belgian Lambert 72
-#' - `loc_validitycode` (chr): validation status code of the location: code
-#' (VLD = valid)
+#' - `loc_validitycode` (chr): validation status code of the location
+#' ('VLD' = valid)
 #' - `loc_validity` (chr): validation status of the location
-#' (Gevalideerd = valid)
-#' - `loc_typecode` (chr): type of the location (of measurement device): code
-#' - `loc_typename` (chr): type of the location (of measurement device)
-#' - `obswell_statecode` (chr): state of the physical observation well: code
-#' (ADJUS: replaced by new observation well, BROKN: broken not to be repaired,
-#' BROKR: broken to repair, CONFM: ok and measured, CONFN: ok but not measured,
-#' NOTFO: not found, NVT: n/a, ONBEK: unknown, REMOV: removed)
-#' - `obswell_state` (chr): state of the physical observation well (Niet van
-#' toepassing: not applicable, OK - bemeten: ok and measured, OK - niet bemeten:
-#' ok but not measured, Onbekend: unknown, Onvindbaar: not found,
-#' Stuk - onherstelbaar: broken not to be repaired, Stuk - te herstellen:
-#' broken to repair, Vervangen door nieuwe peilpuntversie: replaced by new
-#' observation well, Verwijderd: removed)
+#' ('Gevalideerd' = valid)
+#' - `loc_typecode` (chr): 1-letter code for the type of location
+#' (of measurement device)
+#' - `loc_typename` (chr): type of location (of measurement device)
+#' - `obswell_statecode` (chr): code for the state of the physical observation
+#' well
+#' ('ADJUS': replaced by new observation well, 'BROKN': broken - irreparable,
+#' 'BROKR': broken - to repair, 'CONFM': ok and measured
+#' 'CONFN': ok but not measured, 'NOTFO': no longer found, 'NVT': n/a,
+#' 'ONBEK': unknown, 'REMOV': removed)
+#' - `obswell_state` (chr): state of the physical observation well ('Niet van
+#' toepassing': not applicable, 'OK - bemeten': ok and measured,
+#' 'OK - niet bemeten': ok but not measured, 'Onbekend': unknown,
+#' 'Onvindbaar': no longer found, 'Stuk - onherstelbaar': broken - irreparable,
+#' 'Stuk - te herstellen': broken - to repair,
+#' 'Vervangen door nieuwe peilpuntversie': replaced by new observation well,
+#' 'Verwijderd': removed)
 #' - `soilsurf_ost` (num): level of the soil surface level in m in the
 #'      \href{https://crs.bkg.bund.de/crs/eu-description.php?crs_id=Y0JFX09PU1QrJTJGK1VOQ09S}{Ostend
 #'      height} CRS (EPSG \href{https://epsg.io/5710}{5710})
@@ -179,7 +185,8 @@
 #'      height} CRS (EPSG \href{https://epsg.io/5710}{5710})
 #' - `tubelength` (num): total length of the tube in m (below + above ground)
 #' - `filterlength` (num): length of the filter (perforated tube) in m
-#' - `filterdepth` (num): depth of the filter in m, calculated as
+#' - `filterdepth` (num): depth of the filter in m, relative to soil surface,
+#' calculated as
 #' \code{filterdepth = tubelength - filterlength / 2 -
 #'   [tubelength part above soil surface]}.
 #' - `filterdepth_guessed` (logical, optional): was the filter depth guessed?
@@ -758,20 +765,19 @@ build_locs_query <- function(
 #' to a specified timeframe.
 #'
 #' The timeframe is a selection interval between a given first and last
-#' hydroyear. Note that a hydrological year begins on April 1 and ends on
-#' March 31 (so hydrological year 2020 = Apr 1 2020 to March 31 2021).
+#' hydrological year. Note that a hydrological year begins on April 1 and ends
+#' on March 31 (so hydrological year 2020 = Apr 1 2020 to March 31 2021).
 #'
 #' **More information about the XG3**
 #'
-#' The term XG3 refers to specific groundwater level measurements that can be
-#' calculated for each hydrological year.
-#'
 #' Groundwater level dynamics can be described by 'characteristic average
 #' groundwater levels' (also called GXG in Dutch).
-#' These are long-term averages of the (highest,lowest, and spring)
+#' These are long-term averages of the (highest, lowest, and spring)
 #' groundwater levels.
-#' The so-called XG3 are used for the calculation of these characteristic
-#' average groundwater levels.
+#'
+#' The term XG3 refers to specific groundwater level measurements that can be
+#' calculated for each hydrological year and are used for the calculation of
+#' these characteristic average groundwater levels.
 #'
 #' XG3 is a general term for:
 #' \itemize{
@@ -779,7 +785,7 @@ build_locs_query <- function(
 #' year with at least 14 days between two measurements,
 #' \item LG3: the 3 lowest groundwater levels measured in a given hydrological
 #' year with at least 14 days between two measurements,
-#' \item VG3: 3 groundwater levels measured as closed as possible to April 1,
+#' \item VG3: 3 groundwater levels measured as close as possible to April 1,
 #' in the period between March 1 and May 1, with at least 12 days between two
 #' measurements. A VG3 can therefore consist of measurements from both the
 #' current and the previous hydrological year.
@@ -792,34 +798,49 @@ build_locs_query <- function(
 #' \item there are no more than 30 days between two measurements.
 #' }
 #'
+#' By taking the average of these XG3 values over several years,
+#' you can calculate the characteristic average groundwater levels:
+#'
+#' - average of HG3 over several years => mean highest groundwater levels (GHG
+#' in Dutch)
+#' - average of LG3 over several years => mean lowest groundwater levels (GLG
+#' in Dutch)
+#' - average of VG3 over several years => mean spring groundwater levels (GVG
+#' in Dutch)
+#'
 #' **Which \code{vert_crs} should you use?**
 #'
 #' This function can retrieve water levels in m relative to ground level
-#' (\code{"local"}) or in m relative to a standard sea level measured in Ostend.
-#' (\code{"ostend"}). Using m relative to ground level is helpful for ecological
+#' (\code{"local"}) or in m relative to a standard sea level measured in Ostend
+#' (\code{"ostend"}).
+#'
+#' Using m relative to ground level is helpful for ecological
 #' or agricultural applications, for instance: can the root zone come into
 #' contact with groundwater?
+#'
 #' The option (\code{"ostend"}) can be used to understand the relationships
-#' between water levels throughout the landscape, for instance: are the water
-#' levels in a stream lower than the groundwater levels?
+#' between water levels throughout the landscape, for instance: is the water
+#' level in a stream lower than the groundwater level measured nearby?
 #'
 #' **When should you use truncated XG3?**
 #'
 #' When we measure water levels in a piezometer, we actually do not measure the
 #' groundwater level itself, but rather the hydraulic head at the filter level
 #' (perforated part). The hydraulic head measures how high water will rise in
-#' a well or tube (a piezometer) due to a combination of water pressure and
-#' elevation.
+#' a well or tube (a piezometer) due to a combination of water pressure at
+#' filter depth and elevation.
 #' The difference between groundwater level and hydraulic head can be
 #' significant if the filter of the piezometer is deep and/or if there is a lot
-#' of seepage/infiltration (vertical groundwater movement).
+#' of vertical groundwater movement due to pressure differences
+#' (seepage/infiltration).
+#'
 #' Truncated groundwater levels (that is: level measurements that are above
 #' soil surface level are capped to the soil surface level itself) can be used
 #' when you are interested in the actual groundwater levels and if you know that
 #' there is a significant difference between the measured head and this
-#' groundwater level, for instance when the groundwater head in a seepage
-#' area rises much higher than the ground level even though the ground level
-#' isn't actually flooded.
+#' groundwater level (for instance when the groundwater head in a seepage
+#' area rises much higher than the ground level, even though the ground level
+#' isn't actually flooded).
 #'
 #' @param locs A \code{tbl_lazy} object or a data frame, with at least a column
 #'   \code{loc_code} that defines the locations for which values are to be
@@ -861,9 +882,12 @@ build_locs_query <- function(
 #'
 #' - `loc_code` (chr): location code such as KESP001, ABEP001, ...
 #' - `hydroyear` (int): hydrological year
-#' - `lg3_suffix` (num): average of the LG3 (lowest water levels) in m
-#' - `hg3_suffix` (num): average of the HG3 (highest water levels) in m
-#' - `vg3_suffix` (num): average of the VG3 (spring water levels) in m
+#' - `lg3_suffix` (num): average of the LG3 (3 lowest water levels within the
+#' hydrological year) in m
+#' - `hg3_suffix` (num): average of the HG3 (3 highest water levels within the
+#' hydrological year) in m
+#' - `vg3_suffix` (num): average of the VG3 (3 spring water levels close to
+#' April 1) in m
 #'
 #' The suffix of the XG3 variables is either "\code{_lcl}" for \code{vert_crs =
 #' "local"} or "\code{_ost}" for \code{vert_crs = "ostend"}.
