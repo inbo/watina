@@ -18,7 +18,8 @@
 #' \code{filterlength}, \code{filterdepth}. See the argument \code{obswell_aggr}
 #' for options of how to aggregate this information at the location level; by
 #' default the latest observation well is used (per location) that meets the
-#' criteria on filterdepth. Mind that \code{obswells = FALSE} and
+#' criteria on filterdepth. Accessibility values therefore describe the latest
+#' retained observation well. Mind that \code{obswells = FALSE} and
 #' \code{filterdepth_na = TRUE} may lead to missing filterdepth values at
 #' locations which do have a value for an older observation well, but not for
 #' the most recent one.
@@ -102,8 +103,11 @@
 #'   \strong{In all cases} the returned values of \code{obswell_validity},
 #'   \code{obswell_statecode} and \code{obswell_state} correspond to the
 #'   \code{"latest"} retained observation well. The \code{obswell_aggr}
-#'   argument has no effect on locations with a single retained observation
-#'   well. It is ignored if \code{obswells = TRUE}.
+#'   \strong{In all cases} the returned value of \code{obswell_validity},
+#'   \code{obswell_statecode}, \code{obswell_state}, \code{accessibility_code}
+#'   and \code{accessibility} corresponds to the \code{"latest"} approach. The
+#'   \code{obswell_aggr} argument has no effect on locations with a single
+#'   retained observation well. It is ignored if \code{obswells = TRUE}.
 #' @param mask An optional geospatial filter of class \code{sf}. If provided,
 #'   only locations that intersect with \code{mask} will be returned, with the
 #'   value of \code{buffer} taken into account. The CRS must be Belgian Lambert
@@ -516,6 +520,22 @@ get_locs <- function(
             NA
           ),
           na.rm = TRUE
+        ),
+        accessibility_code = max(
+          ifelse(
+            .data$obswell_rank == .data$obswell_maxrank,
+            .data$accessibility_code,
+            NA
+          ),
+          na.rm = TRUE
+        ),
+        accessibility = max(
+          ifelse(
+            .data$obswell_rank == .data$obswell_maxrank,
+            .data$accessibility,
+            NA
+          ),
+          na.rm = TRUE
         )
       )
 
@@ -719,6 +739,15 @@ build_locs_query <- function(
         ),
       by = "MeetpuntWID"
     ) %>%
+    left_join(
+      tbl(con, "DimOpenbaarheid") %>%
+        select(
+          .data$OpenbaarheidWID,
+          .data$OpenbaarheidCode,
+          .data$OpenbaarheidBeschrijving
+        ),
+      by = "OpenbaarheidWID"
+    ) %>%
     mutate(
       tubelength = ifelse(
         .data$PeilbuisLengte <= 0,
@@ -754,6 +783,8 @@ build_locs_query <- function(
       obswell_state = .data$PeilpuntToestandNaam,
       obswell_installdate = .data$PeilpuntPlaatsing,
       obswell_stopdate = .data$PeilpuntStopzetting,
+      accessibility_code = .data$OpenbaarheidCode,
+      accessibility = .data$OpenbaarheidBeschrijving,
       .data$soilsurf_ost,
       measuringref_ost = .data$ReferentieNiveauTAW,
       .data$tubelength,

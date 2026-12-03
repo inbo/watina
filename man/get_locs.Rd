@@ -98,8 +98,11 @@ if at least one of the location's observation wells has
 \strong{In all cases} the returned values of \code{obswell_validity},
 \code{obswell_statecode} and \code{obswell_state} correspond to the
 \code{"latest"} retained observation well. The \code{obswell_aggr}
-argument has no effect on locations with a single retained observation
-well. It is ignored if \code{obswells = TRUE}.}
+\strong{In all cases} the returned value of \code{obswell_validity},
+\code{obswell_statecode}, \code{obswell_state}, \code{accessibility_code}
+and \code{accessibility} corresponds to the \code{"latest"} approach. The
+\code{obswell_aggr} argument has no effect on locations with a single
+retained observation well. It is ignored if \code{obswells = TRUE}.}
 
 \item{mask}{An optional geospatial filter of class \code{sf}. If provided,
 only locations that intersect with \code{mask} will be returned, with the
@@ -215,7 +218,8 @@ variables \code{soilsurf_ost}, \code{measuringref_ost}, \code{tubelength},
 \code{filterlength}, \code{filterdepth}. See the argument \code{obswell_aggr}
 for options of how to aggregate this information at the location level; by
 default the latest observation well is used (per location) that meets the
-criteria on filterdepth. Mind that \code{obswells = FALSE} and
+criteria on filterdepth. Accessibility values therefore describe the latest
+retained observation well. Mind that \code{obswells = FALSE} and
 \code{filterdepth_na = TRUE} may lead to missing filterdepth values at
 locations which do have a value for an older observation well, but not for
 the most recent one.
