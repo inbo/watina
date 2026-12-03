@@ -131,11 +131,10 @@ device). Defaults to \code{"P"}, i.e. only groundwater piezometers are
 returned by default. Can be a vector with multiple selected values.
 Possible values: \code{"P"} (piezometer/groundwater well), \code{"S"}
 (surface water level gauge), \code{"B"} (water level outside a piezometer/
-groundwater well),
-\code{"L"} (barometer), \code{"N"} (rain gauge), \code{"W"}
-(water/irrigation well), \code{"R"} (surface water quality), \code{"X"} and
-\code{"Y"} (start and endpoint of a virtual profile through a series of
-measurement locations).}
+groundwater well), \code{"L"} (barometer), \code{"N"} (rain gauge),
+\code{"W"} (water/irrigation well), \code{"R"} (surface water quality),
+\code{"X"} and \code{"Y"} (start and endpoint of a virtual profile through
+a series of measurement locations).}
 
 \item{loc_validity}{Validation status of the location. The new DWH only
 contains records with status \code{"VLD"}. This argument is deprecated and
@@ -171,18 +170,16 @@ returned.
 \item \code{loc_typename} (chr): type of location (of measurement device)
 \item \code{obswell_validity} (chr): observation well 'VLD' (valid) of 'CLD' (closed)
 \item \code{obswell_statecode} (chr): code for the state of the physical observation
-well
-('ADJUS': replaced by new observation well, 'BROKN': broken - irreparable,
-'BROKR': broken - to repair, 'CONFM': ok and measured
-'CONFN': ok but not measured, 'NOTFO': no longer found, 'NVT': n/a,
-'ONBEK': unknown, 'REMOV': removed)
+well ('ADJUS': replaced by new observation well, 'BROKN': broken -
+irreparable, 'BROKR': broken - to repair, 'CONFM': ok and measured 'CONFN':
+ok but not measured, 'NOTFO': no longer found, 'NVT': n/a, 'ONBEK': unknown,
+'REMOV': removed)
 \item \code{obswell_state} (chr): state of the physical observation well ('Niet van
-toepassing': not applicable, 'OK - bemeten': ok and measured,
-'OK - niet bemeten': ok but not measured, 'Onbekend': unknown,
-'Onvindbaar': no longer found, 'Stuk - onherstelbaar': broken - irreparable,
-'Stuk - te herstellen': broken - to repair,
-'Vervangen door nieuwe peilpuntversie': replaced by new observation well,
-'Verwijderd': removed)
+toepassing': not applicable, 'OK - bemeten': ok and measured, 'OK - niet
+bemeten': ok but not measured, 'Onbekend': unknown, 'Onvindbaar': no longer
+found, 'Stuk - onherstelbaar': broken - irreparable, 'Stuk - te herstellen':
+broken - to repair, 'Vervangen door nieuwe peilpuntversie': replaced by new
+observation well, 'Verwijderd': removed)
 \item \code{soilsurf_ost} (num): level of the soil surface level in m in the
 \href{https://crs.bkg.bund.de/crs/eu-description.php?crs_id=Y0JFX09PU1QrJTJGK1VOQ09S}{Ostend
 height} CRS (EPSG \href{https://epsg.io/5710}{5710})
@@ -193,9 +190,8 @@ height} CRS (EPSG \href{https://epsg.io/5710}{5710})
 \item \code{tubelength} (num): total length of the tube in m (below + above ground)
 \item \code{filterlength} (num): length of the filter (perforated tube) in m
 \item \code{filterdepth} (num): depth of the filter in m, relative to soil surface,
-calculated as
-\code{filterdepth = tubelength - filterlength / 2 -
-  [tubelength part above soil surface]}.
+calculated as \code{filterdepth = tubelength - filterlength / 2 -
+[tubelength part above soil surface]}.
 \item \code{filterdepth_guessed} (logical, optional): was the filter depth guessed?
 }
 }

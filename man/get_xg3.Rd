@@ -41,9 +41,9 @@ height} (EPSG \href{https://epsg.io/5710}{5710}), also known as 'TAW' or
 'DNG'), or \code{"both"}, where the values for both CRS options are
 returned. The units are always meters.}
 
-\item{truncated}{Logical. If \code{TRUE}, the XG3 values are calculated
-after having capped the underlying water level measurements that are above
-soil surface level to the soil surface level itself (zero in the local CRS).
+\item{truncated}{Logical. If \code{TRUE}, the XG3 values are calculated after
+having capped the underlying water level measurements that are above soil
+surface level to the soil surface level itself (zero in the local CRS).
 Defaults to \code{FALSE}.}
 
 \item{with_estimated}{Logical. If \code{TRUE}, the XG3 calculation includes
@@ -96,9 +96,8 @@ on March 31 (so hydrological year 2020 = Apr 1 2020 to March 31 2021).
 \strong{More information about the XG3}
 
 Groundwater level dynamics can be described by 'characteristic average
-groundwater levels' (also called GXG in Dutch).
-These are long-term averages of the (highest, lowest, and spring)
-groundwater levels.
+groundwater levels' (also called GXG in Dutch). These are long-term averages
+of the (highest, lowest, and spring) groundwater levels.
 
 The term XG3 refers to specific groundwater level measurements that can be
 calculated for each hydrological year and are used for the calculation of
@@ -123,8 +122,8 @@ met:
 \item there are no more than 30 days between two measurements.
 }
 
-By taking the average of these XG3 values over several years,
-you can calculate the characteristic average groundwater levels:
+By taking the average of these XG3 values over several years, you can
+calculate the characteristic average groundwater levels:
 \itemize{
 \item average of HG3 over several years => mean highest groundwater levels (GHG
 in Dutch)
@@ -140,9 +139,9 @@ This function can retrieve water levels in m relative to ground level
 (\code{"local"}) or in m relative to a standard sea level measured in Ostend
 (\code{"ostend"}).
 
-Using m relative to ground level is helpful for ecological
-or agricultural applications, for instance: can the root zone come into
-contact with groundwater?
+Using m relative to ground level is helpful for ecological or agricultural
+applications, for instance: can the root zone come into contact with
+groundwater?
 
 The option (\code{"ostend"}) can be used to understand the relationships
 between water levels throughout the landscape, for instance: is the water
@@ -152,21 +151,20 @@ level in a stream lower than the groundwater level measured nearby?
 
 When we measure water levels in a piezometer, we actually do not measure the
 groundwater level itself, but rather the hydraulic head at the filter level
-(perforated part). The hydraulic head measures how high water will rise in
-a well or tube (a piezometer) due to a combination of water pressure at
-filter depth and elevation.
-The difference between groundwater level and hydraulic head can be
-significant if the filter of the piezometer is deep and/or if there is a lot
-of vertical groundwater movement due to pressure differences
+(perforated part). The hydraulic head measures how high water will rise in a
+well or tube (a piezometer) due to a combination of water pressure at filter
+depth and elevation. The difference between groundwater level and hydraulic
+head can be significant if the filter of the piezometer is deep and/or if
+there is a lot of vertical groundwater movement due to pressure differences
 (seepage/infiltration).
 
-Truncated groundwater levels (that is: level measurements that are above
-soil surface level are capped to the soil surface level itself) can be used
-when you are interested in the actual groundwater levels and if you know that
+Truncated groundwater levels (that is: level measurements that are above soil
+surface level are capped to the soil surface level itself) can be used when
+you are interested in the actual groundwater levels and if you know that
 there is a significant difference between the measured head and this
-groundwater level (for instance when the groundwater head in a seepage
-area rises much higher than the ground level, even though the ground level
-isn't actually flooded).
+groundwater level (for instance when the groundwater head in a seepage area
+rises much higher than the ground level, even though the ground level isn't
+actually flooded).
 }
 \note{
 Up to and including \verb{watina 0.3.0}, the result was sorted according to
