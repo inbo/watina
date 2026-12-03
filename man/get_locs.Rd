@@ -19,6 +19,7 @@ get_locs(
   loc_type = c("P", "S", "R", "N", "W", "D", "L", "B"),
   loc_validity = "VLD",
   loc_vec = NULL,
+  accessibility = NULL,
   collect = FALSE
 )
 }
@@ -146,6 +147,15 @@ will be removed in a future version.}
 
 \item{loc_vec}{An optional vector with location codes. If provided, only
 locations are returned that are present in this vector.}
+
+\item{accessibility}{An optional character vector of observation well
+accessibility codes: \code{"-2"} (missing), \code{"-1"} (unknown),
+\code{"INCO"} (contact INBO), \code{"NONE"} (no access),
+\code{"OWNCO"} (contact owner), and \code{"PUBL"} (full access).
+If provided, only observation wells with the selected codes are retained
+before aggregation. A location may therefore be returned based on an older
+well even if a newer well has a different accessibility code. Defaults to
+\code{NULL}, which applies no accessibility filter.}
 
 \item{collect}{Should the data be retrieved as a local tibble? If
 \code{FALSE} (the default), a \code{tbl_lazy} object is returned (lazy

@@ -147,6 +147,14 @@
 #'   \code{FALSE} (the default), a \code{tbl_lazy} object is returned (lazy
 #'   query). Hence the result can be further built upon before retrieving data
 #'   with \code{\link[dplyr:compute]{collect()}}.
+#' @param accessibility An optional character vector of observation well
+#'   accessibility codes: \code{"-2"} (missing), \code{"-1"} (unknown),
+#'   \code{"INCO"} (contact INBO), \code{"NONE"} (no access),
+#'   \code{"OWNCO"} (contact owner), and \code{"PUBL"} (full access).
+#'   If provided, only observation wells with the selected codes are retained
+#'   before aggregation. A location may therefore be returned based on an older
+#'   well even if a newer well has a different accessibility code. Defaults to
+#'   \code{NULL}, which applies no accessibility filter.
 #'
 #' @return By default, a \code{tbl_lazy} object. With \code{collect = TRUE} or
 #' with a specified \code{mask}, a local \code{\link[tibble]{tibble}} is
@@ -355,6 +363,7 @@ get_locs <- function(
   loc_type = c("P", "S", "R", "N", "W", "D", "L", "B"),
   loc_validity = "VLD",
   loc_vec = NULL,
+  accessibility = NULL,
   collect = FALSE
 ) {
   if (!missing(loc_validity) && !identical(loc_validity, "VLD")) {
@@ -384,6 +393,12 @@ get_locs <- function(
   assert_that(
     is.null(loc_vec) | all(is.character(loc_vec)),
     msg = "loc_vec must be a character vector."
+  )
+  assert_that(
+    is.null(accessibility) ||
+      (is.character(accessibility) &&
+        all(accessibility %in% c("-2", "-1", "INCO", "NONE", "OWNCO", "PUBL"))),
+    msg = "accessibility must contain only valid accessibility codes."
   )
   assert_that(is.flag(join_mask), assertthat::noNA(join_mask))
   assert_that(is.flag(collect), assertthat::noNA(collect))
@@ -432,7 +447,8 @@ get_locs <- function(
     bbox = bbox,
     area_codes = area_codes,
     loc_type = loc_type,
-    loc_vec = loc_vec
+    loc_vec = loc_vec,
+    accessibility = accessibility
   )
 
   min_filterdepth <- filterdepth_range[1]
@@ -685,7 +701,8 @@ build_locs_query <- function(
   bbox,
   area_codes,
   loc_type,
-  loc_vec
+  loc_vec,
+  accessibility
 ) {
   locs <-
     tbl(con, "DimMeetpunt") %>%
@@ -747,7 +764,16 @@ build_locs_query <- function(
           .data$OpenbaarheidBeschrijving
         ),
       by = "OpenbaarheidWID"
-    ) %>%
+    )
+
+  if (!is.null(accessibility)) {
+    locs <-
+      locs %>%
+      filter(.data$OpenbaarheidCode %in% accessibility)
+  }
+
+  locs <-
+    locs %>%
     mutate(
       tubelength = ifelse(
         .data$PeilbuisLengte <= 0,

@@ -34,7 +34,8 @@ test_that("get_locs returns all required columns", {
       bbox = NULL,
       area_codes = NULL,
       loc_type = "P",
-      loc_vec = NULL
+      loc_vec = NULL,
+      accessibility = NULL
     )
 
     expect_equal(setdiff(required_columns, colnames(locs)), character())
@@ -134,6 +135,28 @@ test_that("get_locs applies spatial queries correctly", {
       collect = TRUE
     )
     expect_locs(locs, "mask")
+  })
+})
+
+test_that("get_locs applies accessibility filter correctly", {
+  suppressWarnings({
+    file_names <- c(
+      "accessibility",
+      "accessibility_all"
+    )
+    announce_files_locs(file_names)
+
+    skip_if(getOption("test.skip_snapshot"))
+    watina <- fetch_watina_connection()
+
+    # Select one accessibility option
+    locs <- get_locs(watina, accessibility = "INCO")
+    expect_locs(locs, "accessibility")
+
+    # Select all options
+    accessibility_list <- c("-2", "-1", "INCO", "NONE", "OWNCO", "PUBL")
+    locs <- get_locs(watina, accessibility = accessibility_list)
+    expect_locs(locs, "accessibility_all")
   })
 })
 
